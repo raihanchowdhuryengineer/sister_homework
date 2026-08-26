@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English - Bengali Flashcards</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+
+        h1 {
+            color: #2E5090;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            width: 350px;
+            height: 250px;
+            background-color: transparent;
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border-radius: 15px;
+        }
+
+        .flashcard.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            box-sizing: border-box;
+            border-radius: 15px;
+            font-size: 22px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .flashcard-front {
+            background-color: #ffffff;
+            color: #2E5090;
+            border: 2px solid #e0e5e9;
+        }
+
+        .flashcard-back {
+            background-color: #2E5090;
+            color: #ffffff;
+            transform: rotateY(180deg);
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            background-color: #2E5090;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background-color: #1a365d;
+        }
+
+        button:disabled {
+            background-color: #a0aec0;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .progress {
+            margin-top: 20px;
+            font-size: 16px;
+            color: #666;
+        }
+        
+        .hint {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #888;
+        }
+
+        @media (max-width: 400px) {
+            .flashcard {
+                width: 300px;
+                height: 220px;
+            }
+            .flashcard-face {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Translation Flashcards</h1>
+
+    <div class="flashcard-container" onclick="flipCard()">
+        <div class="flashcard" id="flashcard">
+            <div class="flashcard-face flashcard-front" id="frontText">
+                <!-- Front content will load here -->
+            </div>
+            <div class="flashcard-face flashcard-back" id="backText">
+                <!-- Back content will load here -->
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button id="prevBtn" onclick="prevCard()">Previous</button>
+        <button id="nextBtn" onclick="nextCard()">Next</button>
+    </div>
+
+    <div class="progress" id="progressText">Card 1 of 20</div>
+    <div class="hint">Click the card to reveal the translation</div>
+
+    <script>
+        const cardsData = [
+            // English to Bengali
+            { front: "Regular study is the key to success.", back: "নিয়মিত পড়াশোনা সাফল্যের চাবিকাঠি।" },
+            { front: "Study with attention.", back: "মনোযোগ দিয়ে পড়ো।" },
+            { front: "Go to madrasah on time.", back: "সময়মতো মাদরাসায় যাও।" },
+            { front: "Read more, know more.", back: "বেশি পড়ো, বেশি জানো।" },
+            { front: "Never be afraid to ask questions.", back: "প্রশ্ন করতে লজ্জা পেয়ো না।" },
+            { front: "Prepare well before the exam.", back: "পরীক্ষার আগে ভালোভাবে প্রস্তুতি নাও।" },
+            { front: "Learn from your mistakes.", back: "ভুল থেকে শিক্ষা নাও।" },
+            { front: "Success comes through effort.", back: "চেষ্টা করলে সফল হওয়া যায়।" },
+            { front: "Good handwriting is appreciated by everyone.", back: "সুন্দর হাতের লেখা সবার পছন্দ।" },
+            { front: "Books are our best friends.", back: "বই মানুষের সেরা বন্ধু।" },
+            
+            // Bengali to English
+            { front: "সততাই সর্বোত্তম নীতি।", back: "Honesty is the best policy." },
+            { front: "সময় অমূল্য।", back: "Time is precious." },
+            { front: "পরিশ্রম সৌভাগ্যের চাবিকাঠি।", back: "Hard work is the key to success." },
+            { front: "মিথ্যা বলো না।", back: "Never tell a lie." },
+            { front: "বড়দের সম্মান করো।", back: "Respect your elders." },
+            { front: "পরিচ্ছন্নতা ঈমানের অংশ।", back: "Cleanliness is part of faith." },
+            { front: "গাছ লাগাও, জীবন বাঁচাও।", back: "Plant trees, save life." },
+            { front: "আজকের কাজ আজই করো।", back: "Do today's work today." },
+            { front: "আল্লাহ ভালো কাজকে ভালোবাসেন।", back: "Allah loves good deeds." },
+            { front: "জ্ঞানই শক্তি।", back: "Knowledge is power." }
+        ];
+
+        let currentIndex = 0;
+
+        const flashcard = document.getElementById('flashcard');
+        const frontText = document.getElementById('frontText');
+        const backText = document.getElementById('backText');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressText = document.getElementById('progressText');
+
+        function loadCard(index) {
+            // Remove flip class if it's flipped
+            flashcard.classList.remove('is-flipped');
+            
+            // Wait for flip animation to finish before changing text
+            setTimeout(() => {
+                frontText.innerText = cardsData[index].front;
+                backText.innerText = cardsData[index].back;
+                progressText.innerText = `Card ${index + 1} of ${cardsData.length}`;
+                updateButtons();
+            }, 150);
+        }
+
+        function flipCard() {
+            flashcard.classList.toggle('is-flipped');
+        }
+
+        function prevCard() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                loadCard(currentIndex);
+            }
+        }
+
+        function nextCard() {
+            if (currentIndex < cardsData.length - 1) {
+                currentIndex++;
+                loadCard(currentIndex);
+            }
+        }
+
+        function updateButtons() {
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === cardsData.length - 1;
+        }
+
+        // Initialize first card
+        loadCard(currentIndex);
+    </script>
+</body>
+</html>
